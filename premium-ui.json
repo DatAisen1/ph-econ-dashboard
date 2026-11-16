@@ -1,0 +1,53 @@
+{
+  "profile": "product-admin",
+  "sourceRoots": [
+    "web/src"
+  ],
+  "locale": "en-PH",
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": [
+    "Select/Listbox",
+    "Date",
+    "Form",
+    "Scrollbar"
+  ],
+  "ownership": {
+    "Select/Listbox": "native",
+    "Date": "typed"
+  },
+  "requiredCommands": [
+    "design",
+    "unit",
+    "lint",
+    "typecheck",
+    "build",
+    "browser"
+  ],
+  "commands": {
+    "design": "npm --prefix web run check:design",
+    "unit": "npm --prefix web test",
+    "lint": "npm --prefix web run lint",
+    "typecheck": "npm --prefix web run typecheck",
+    "build": "npm --prefix web run build",
+    "browser": "npm --prefix web run verify:premium"
+  },
+  "evidence": {
+    "failurePaths": "web/scripts/verify_premium.mjs"
+  },
+  "tokenMapping": {
+    "page": "bg",
+    "panel": "surface",
+    "raised": "surface-2",
+    "text": "text",
+    "muted": "text-muted",
+    "primary": "blue",
+    "success": "green",
+    "warning": "orange",
+    "alert": "red",
+    "hero-panel": "hero-panel",
+    "hero-ink": "hero-ink",
+    "hero-muted": "hero-muted",
+    "hero-frame": "hero-frame",
+    "hero-accent": "hero-accent"
+  }
+}

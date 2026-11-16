@@ -20,6 +20,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "ingestion"))
 import dlt
 from worldbank_source import worldbank_source
 from psa_cpi_source import psa_cpi_source, RAW_LANDING_DIR
+from psa_weights_source import psa_weights_source
+import csv
+import io
 
 WAREHOUSE_PATH = pathlib.Path(__file__).parent.parent / "warehouse.duckdb"
 
@@ -46,17 +49,26 @@ WB_FIXTURE_PAYLOAD = (
     ],
 )
 
-PSA_CPI_FIXTURE = (
-    '"Geolocation","Commodity Description","2018 Jan","2018 Feb","2018 Mar","2018 Apr",'
-    '"2018 May","2018 Jun","2018 Jul","2018 Aug","2018 Sep","2018 Oct","2018 Nov","2018 Dec",'
-    '"2019 Jan","2019 Feb","2019 Mar","2019 Apr","2019 May","2019 Jun","2019 Jul","2019 Aug",'
-    '"2019 Sep","2019 Oct","2019 Nov","2019 Dec"\r\n'
-    '"PHILIPPINES","0 - ALL ITEMS",97.2000000000000,97.9000000000000,98.4000000000000,'
-    '98.8000000000000,99.0000000000000,99.4000000000000,100.2000000000000,101.1000000000000,'
-    '102.1000000000000,102.3000000000000,102.0000000000000,101.4000000000000,101.5000000000000,'
-    '101.6000000000000,101.7000000000000,102.0000000000000,102.2000000000000,102.1000000000000,'
-    '102.4000000000000,102.5000000000000,102.6000000000000,102.9000000000000,103.2000000000000,'
-    '103.8000000000000\r\n'
+DIVISIONS = ['01 - FOOD AND NON-ALCOHOLIC BEVERAGES', '02 - ALCOHOLIC BEVERAGES AND TOBACCO', '03 - CLOTHING AND FOOTWEAR', '04 - HOUSING, WATER, ELECTRICITY, GAS, AND OTHER FUELS', '05 - FURNISHINGS, HOUSEHOLD EQUIPMENT AND ROUTINE HOUSEHOLD MAINTENANCE', '06 - HEALTH', '07 - TRANSPORT', '08 - INFORMATION AND COMMUNICATION', '09 - RECREATION, SPORT AND CULTURE', '10 - EDUCATION SERVICES', '11 - RESTAURANTS AND ACCOMMODATION SERVICES', '12 - FINANCIAL SERVICES', '13 - PERSONAL CARE, AND MISCELLANEOUS GOODS AND SERVICES']
+
+def _csv(header, rows):
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(header)
+    writer.writerows(rows)
+    return out.getvalue()
+
+
+GEOGRAPHIES = ["PHILIPPINES", "..National Capital Region (NCR)"]
+COMMODITIES = ["0 - ALL ITEMS", *DIVISIONS]
+MONTHS = [f"{year} {month}" for year in (2018, 2019) for month in ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")]
+PSA_CPI_FIXTURE = _csv(
+    ["Geolocation", "Commodity Description", *MONTHS],
+    ([geo, commodity, *[100 + i / 10 for i in range(24)]] for geo in GEOGRAPHIES for commodity in COMMODITIES),
+)
+PSA_WEIGHTS_FIXTURE = _csv(
+    ["Geolocation", "Commodity Description", "Weights"],
+    ([geo, commodity, 100 if commodity == "0 - ALL ITEMS" else 100 / len(DIVISIONS)] for geo in GEOGRAPHIES for commodity in COMMODITIES),
 )
 
 
@@ -72,6 +84,7 @@ def _mock_worldbank_ingestion():
     with patch("worldbank_source._session.get", mock_get):
         pipeline = dlt.pipeline(
             pipeline_name="worldbank_ci",
+            pipelines_dir=str(WAREHOUSE_PATH.parent / ".dlt_pipelines"),
             destination=dlt.destinations.duckdb(str(WAREHOUSE_PATH)),
             dataset_name="raw_wb",
         )
@@ -98,6 +111,7 @@ def _mock_psa_cpi_ingestion():
     with patch("psa_cpi_source._fetch_cpi_csv", return_value=PSA_CPI_FIXTURE):
         pipeline = dlt.pipeline(
             pipeline_name="psa_ci",
+            pipelines_dir=str(WAREHOUSE_PATH.parent / ".dlt_pipelines"),
             destination=dlt.destinations.duckdb(str(WAREHOUSE_PATH)),
             dataset_name="raw_psa",
         )
@@ -109,13 +123,24 @@ def _mock_psa_cpi_ingestion():
     print(f"Loaded {count} rows into raw_psa.cpi_observations")
 
 
-def main():
-    # Ensure warehouse doesn't exist from previous runs
-    WAREHOUSE_PATH.unlink(missing_ok=True)
+def _mock_psa_weights_ingestion():
+    with patch("psa_weights_source._fetch_weights_csv", return_value=PSA_WEIGHTS_FIXTURE):
+        pipeline = dlt.pipeline(
+            pipeline_name="psa_weights_ci",
+            destination=dlt.destinations.duckdb(str(WAREHOUSE_PATH)),
+            dataset_name="raw_psa",
+            pipelines_dir=str(WAREHOUSE_PATH.parent / ".dlt_pipelines"),
+        )
+        load_info = pipeline.run(psa_weights_source())
+        assert not load_info.has_failed_jobs, load_info
 
-    print(f"Creating CI fixture warehouse at {WAREHOUSE_PATH}")
+
+def main():
+    if WAREHOUSE_PATH.exists():
+        raise SystemExit("Fixture warehouse already exists. Use scripts/verify_pipeline.py for an isolated run.")
     _mock_worldbank_ingestion()
     _mock_psa_cpi_ingestion()
+    _mock_psa_weights_ingestion()
     print("CI fixture warehouse populated successfully")
 
 

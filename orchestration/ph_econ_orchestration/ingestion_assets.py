@@ -19,7 +19,8 @@ from dagster import asset, AssetExecutionContext, MaterializeResult, MetadataVal
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent.parent / "ingestion"))
 
 from worldbank_source import worldbank_source  # noqa: E402
-from psa_cpi_source import psa_cpi_source  # noqa: E402
+from psa_cpi_source import psa_cpi_source
+from psa_weights_source import psa_weights_source  # noqa: E402
 
 COUNTRIES = ["PHL", "IDN", "THA", "VNM", "KOR"]
 INDICATORS = {
@@ -95,3 +96,20 @@ def psa_cpi_ingested(context: AssetExecutionContext) -> MaterializeResult:
     return MaterializeResult(
         metadata={"row_count": MetadataValue.int(row_count)}
     )
+
+@asset(
+    key=["raw_psa", "cpi_weights"],
+    group_name="ingestion",
+    description="Load PSA 2018-base CPI expenditure weights into DuckDB.",
+)
+def psa_weights_ingested(context: AssetExecutionContext) -> MaterializeResult:
+    pipeline = dlt.pipeline(
+        pipeline_name="psa_weights",
+        destination=dlt.destinations.duckdb(str(WAREHOUSE_PATH)),
+        dataset_name="raw_psa",
+    )
+    load_info = pipeline.run(psa_weights_source())
+    context.log.info(str(load_info))
+    with pipeline.sql_client() as client:
+        count = client.execute_sql("SELECT COUNT(*) FROM raw_psa.cpi_weights")[0][0]
+    return MaterializeResult(metadata={"row_count": MetadataValue.int(count)})

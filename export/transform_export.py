@@ -111,6 +111,64 @@ def build_ph_commodity_json(df: pd.DataFrame) -> list[dict]:
     return _records_with_null_safe_nan(wide)
 
 
+# The 13 top-level COICOP divisions - everything EXCEPT '0 - ALL ITEMS'.
+# The export filters to these explicitly rather than pivoting whatever it
+# is given: an unfiltered multi-commodity input silently collapses under
+# pivot_table(aggfunc="first") - a bug this project already hit once.
+TOP_LEVEL_DIVISIONS = [
+    "01 - FOOD AND NON-ALCOHOLIC BEVERAGES",
+    "02 - ALCOHOLIC BEVERAGES AND TOBACCO",
+    "03 - CLOTHING AND FOOTWEAR",
+    "04 - HOUSING, WATER, ELECTRICITY, GAS, AND OTHER FUELS",
+    "05 - FURNISHINGS, HOUSEHOLD EQUIPMENT AND ROUTINE HOUSEHOLD MAINTENANCE",
+    "06 - HEALTH",
+    "07 - TRANSPORT",
+    "08 - INFORMATION AND COMMUNICATION",
+    "09 - RECREATION, SPORT AND CULTURE",
+    "10 - EDUCATION SERVICES",
+    "11 - RESTAURANTS AND ACCOMMODATION SERVICES",
+    "12 - FINANCIAL SERVICES",
+    "13 - PERSONAL CARE, AND MISCELLANEOUS GOODS AND SERVICES",
+]
+
+
+def build_ph_weights_json(df: pd.DataFrame) -> list[dict]:
+    """
+    Input: long rows from dim_cpi_weights with geolocation_name,
+    commodity_name, division_share. Output: one wide record per
+    geography - {"geolocation_name": "PHILIPPINES", "01 - FOOD ...": 37.7, ...}.
+
+    division_share (not raw weight_value) is exported because it is
+    normalized within each geography: every geography's 13 divisions sum
+    to ~100, whether it is PHILIPPINES (share of own basket) or a region
+    (share of national basket re-expressed locally). That is the shape
+    the personal-inflation calculator needs to prefill an official
+    basket for any region.
+    """
+    working = df.copy()
+    # Filter to the 13 top-level divisions FIRST - see TOP_LEVEL_DIVISIONS
+    # for why this must happen before the pivot.
+    working = working[working["commodity_name"].isin(TOP_LEVEL_DIVISIONS)]
+    working["geolocation_name"] = working["geolocation_name"].apply(_normalize_geolocation_name)
+
+    duplicate_check = working.groupby(["geolocation_name", "commodity_name"]).size()
+    if (duplicate_check > 1).any():
+        bad = duplicate_check[duplicate_check > 1].index[0]
+        raise ValueError(
+            f"Expected exactly one row per (geolocation, division), but found "
+            f"{duplicate_check.max()} for {bad}."
+        )
+
+    wide = working.pivot_table(
+        index="geolocation_name",
+        columns="commodity_name",
+        values="division_share",
+        aggfunc="first",
+    ).reset_index()
+    wide = wide.sort_values("geolocation_name")
+    return _records_with_null_safe_nan(wide)
+
+
 def build_country_comparison_json(df: pd.DataFrame) -> dict:
     """
     Input: long rows with country_code, indicator_code, indicator_name,

@@ -14,3 +14,5 @@ sources:
     tables:
       - name: cpi_observations
         description: "One row per (geolocation, commodity, year, month) CPI observation, already melted from PXWeb's wide CSV export into long format during ingestion."
+      - name: cpi_weights
+        description: "One row per (geolocation, commodity) expenditure weight from the 2018-base CPI weights table. Static reference data - no time dimension. Covers PHILIPPINES + 17 regions; NIR has no published weights (created 2024, after the 2018 base). Regional weight_values are shares of the NATIONAL basket (the regions partition 100 nationally), not 100-normalized local baskets."

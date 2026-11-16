@@ -1,5 +1,10 @@
 import pandas as pd
-from transform_export import build_country_comparison_json, build_ph_commodity_json, build_ph_detail_json
+from transform_export import (
+    build_country_comparison_json,
+    build_ph_commodity_json,
+    build_ph_detail_json,
+    build_ph_weights_json,
+)
 
 PH_DETAIL_FIXTURE = pd.DataFrame([
     {"geolocation_name": "PHILIPPINES", "year": 2018, "period_num": 1, "cpi_value": 97.2},
@@ -88,6 +93,51 @@ def test_ph_commodity_pivots_by_date_and_geography():
     }]
 
 
+# Weights fixture: includes an '0 - ALL ITEMS' row that MUST be excluded
+# from the output (the export covers the 13 divisions only), plus a ".."
+# prefixed geolocation to prove normalization still applies.
+WEIGHTS_FIXTURE = pd.DataFrame([
+    {"geolocation_name": "PHILIPPINES", "commodity_name": "0 - ALL ITEMS", "division_share": 100.0},
+    {"geolocation_name": "PHILIPPINES", "commodity_name": "01 - FOOD AND NON-ALCOHOLIC BEVERAGES", "division_share": 37.75},
+    {"geolocation_name": "PHILIPPINES", "commodity_name": "07 - TRANSPORT", "division_share": 9.03},
+    {"geolocation_name": "..National Capital Region (NCR)", "commodity_name": "0 - ALL ITEMS", "division_share": 100.0},
+    {"geolocation_name": "..National Capital Region (NCR)", "commodity_name": "01 - FOOD AND NON-ALCOHOLIC BEVERAGES", "division_share": 29.5},
+    {"geolocation_name": "..National Capital Region (NCR)", "commodity_name": "07 - TRANSPORT", "division_share": 5.8},
+])
+
+
+def test_ph_weights_pivots_one_row_per_geography():
+    result = build_ph_weights_json(WEIGHTS_FIXTURE)
+    assert len(result) == 2
+    phl = [r for r in result if r["geolocation_name"] == "PHILIPPINES"][0]
+    assert phl["01 - FOOD AND NON-ALCOHOLIC BEVERAGES"] == 37.75
+    assert phl["07 - TRANSPORT"] == 9.03
+
+
+def test_ph_weights_excludes_all_items_and_normalizes_dots():
+    result = build_ph_weights_json(WEIGHTS_FIXTURE)
+    for row in result:
+        assert "0 - ALL ITEMS" not in row
+    ncr = [r for r in result if r["geolocation_name"] == "National Capital Region (NCR)"][0]
+    assert ncr["01 - FOOD AND NON-ALCOHOLIC BEVERAGES"] == 29.5
+
+
+def test_ph_weights_raises_on_duplicate_geo_division_rows():
+    dup = pd.concat([
+        WEIGHTS_FIXTURE,
+        pd.DataFrame([{
+            "geolocation_name": "PHILIPPINES",
+            "commodity_name": "01 - FOOD AND NON-ALCOHOLIC BEVERAGES",
+            "division_share": 99.9,
+        }]),
+    ], ignore_index=True)
+    try:
+        build_ph_weights_json(dup)
+        assert False, "expected ValueError for duplicate (geolocation, division) rows, but none was raised"
+    except ValueError as e:
+        assert "one row per" in str(e)
+
+
 if __name__ == "__main__":
     test_ph_detail_pivots_to_wide_and_sorts_chronologically()
     test_ph_detail_preserves_missing_value_as_null_not_zero()
@@ -96,4 +146,7 @@ if __name__ == "__main__":
     test_country_comparison_groups_by_indicator()
     test_country_comparison_series_is_wide_per_year()
     test_ph_commodity_pivots_by_date_and_geography()
-    print("PASSED: 7/7 export transform tests")
+    test_ph_weights_pivots_one_row_per_geography()
+    test_ph_weights_excludes_all_items_and_normalizes_dots()
+    test_ph_weights_raises_on_duplicate_geo_division_rows()
+    print("PASSED: 10/10 export transform tests")

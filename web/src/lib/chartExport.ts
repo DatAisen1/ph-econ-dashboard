@@ -1,4 +1,3 @@
-import { toPng } from "html-to-image";
 
 export function downloadCsv(filename: string, rows: Record<string, unknown>[]) {
   if (rows.length === 0) return;
@@ -19,7 +18,13 @@ export function downloadCsv(filename: string, rows: Record<string, unknown>[]) {
 }
 
 export async function downloadChartAsPng(node: HTMLElement, filename: string) {
-  const dataUrl = await toPng(node, { backgroundColor: "#FAFAF9", pixelRatio: 2 });
+  const { toPng } = await import("html-to-image");
+  // Charts now live on panel cards - export with the panel background
+  // so the PNG matches what the user sees, in either theme.
+  const backgroundColor =
+    getComputedStyle(document.documentElement).getPropertyValue("--color-panel").trim() ||
+    "#FFFFFF";
+  const dataUrl = await toPng(node, { backgroundColor, pixelRatio: 2 });
   const res = await fetch(dataUrl);
   const blob = await res.blob();
   triggerDownload(blob, filename);

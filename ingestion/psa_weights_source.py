@@ -5,10 +5,22 @@ Table: "Consumer Price Index for All Income Households by Commodity Group
 (2018=100): Weights", 0012M4ACP12.px.
 
 SCOPE:
-  - Geolocation: PHILIPPINES + all 18 top-level regions (SAME 19 codes as
-    psa_cpi_source.py's GEOLOCATION_CODES).
+  - Geolocation: PHILIPPINES + 17 top-level regions (see GEOLOCATION_CODES
+    below). IMPORTANT: geolocation codes are TABLE-SPECIFIC - they are
+    NOT the same codes as psa_cpi_source.py's GEOLOCATION_CODES. The CPI
+    table's code 60 is "Region VII"; in this table code 60 is the City of
+    Iloilo (a provincial row) and Region VII is code 62. Reusing CPI codes
+    here silently fetches provinces instead of regions.
+  - Negros Island Region (NIR) does NOT exist in this table: NIR was
+    created in June 2024, after the 2018-base weights were set. Its
+    provinces' weights live inside Regions VI and VII. Coverage is
+    therefore PHILIPPINES + 17 regions (252 rows), not 19 geographies.
+  - The table also contains "Areas Outside National Capital Region (NCR)"
+    (code 2), a national-level aggregate - excluded because it is not a
+    dashboard region.
   - Commodity Description: ALL ITEMS + all 13 top-level commodity divisions
-    (SAME 14 codes as psa_cpi_source.py's COMMODITY_CODES).
+    (same 14 codes as psa_cpi_source.py's COMMODITY_CODES - verified
+    identical across the two tables).
   - NO Year/Period dimension exists on this table - weights are static,
     not time-series data.
 
@@ -30,7 +42,10 @@ from psa_http_client import build_session, psa_rate_limiter, PXWEB_BASE
 
 TABLE_PATH = "DB/2M/PI/CPI/2018/0012M4ACP12.px"
 
-# Same codes as psa_cpi_source.py - confirmed via discover_psa_expansion.py
+# Geolocation codes for THIS table - fetched from the table's own
+# /PXWeb metadata (the dimension values differ from the CPI table's).
+# PHILIPPINES + 17 regions; NIR does not exist in the 2018-base weights,
+# and "Areas Outside NCR" (code 2) is a national aggregate, not a region.
 GEOLOCATION_CODES = [
     "0",    # PHILIPPINES (national)
     "1",    # NCR
@@ -42,15 +57,14 @@ GEOLOCATION_CODES = [
     "39",   # MIMAROPA Region
     "46",   # Region V (Bicol Region)
     "53",   # Region VI (Western Visayas)
-    "60",   # Region VII (Central Visayas)
-    "66",   # Region VIII (Eastern Visayas)
-    "74",   # Region IX (Zamboanga Peninsula)
-    "80",   # Region X (Northern Mindanao)
-    "88",   # Region XI (Davao Region)
-    "95",   # Region XII (SOCCSKSARGEN)
-    "101",  # BARMM
-    "108",  # Region XIII (Caraga)
-    "115",  # Negros Island Region (NIR)
+    "62",   # Region VII (Central Visayas)
+    "70",   # Region VIII (Eastern Visayas)
+    "78",   # Region IX (Zamboanga Peninsula)
+    "84",   # Region X (Northern Mindanao)
+    "92",   # Region XI (Davao Region)
+    "99",   # Region XII (SOCCSKSARGEN)
+    "106",  # BARMM
+    "112",  # Region XIII (Caraga)
 ]
 
 COMMODITY_CODES = [
@@ -113,13 +127,29 @@ def parse_csv_to_records(csv_text: str) -> list[dict]:
     - 3 columns: Geolocation, Commodity Description, Weights
     - One row per (geolocation, commodity) combination
     - No melting needed - already in long format
+
+    NOTE: The API returns both regional-level (e.g., "..National Capital Region (NCR)")
+    and provincial-level (e.g., "....City of Iloilo (Capital)") geolocations.
+    We filter to only regional-level data that matches the CPI dataset's structure.
     """
     df = pd.read_csv(io.StringIO(csv_text), na_values=["..", "-", ""])
 
     records = []
     for _, row in df.iterrows():
+        geo_name = row["Geolocation"]
+        # Filter out provincial-level geolocations (start with "....")
+        # Keep only regional-level (start with "..") and national (no prefix)
+        if geo_name.startswith("...."):
+            continue
+
+        # Normalize geolocation names to match CPI data format
+        # Remove leading ".." for regional geolocations
+        normalized_geo = geo_name
+        if geo_name.startswith(".."):
+            normalized_geo = geo_name[2:]
+
         records.append({
-            "geolocation_name": row["Geolocation"],
+            "geolocation_name": normalized_geo,
             "commodity_name": row["Commodity Description"],
             "weight_value": None if pd.isna(row["Weights"]) else float(row["Weights"]),
         })

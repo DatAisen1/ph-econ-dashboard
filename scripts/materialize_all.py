@@ -1,75 +1,22 @@
+"""Run the full refresh with the active Python environment.
+
+Usage: python scripts/materialize_all.py
 """
-Headless materialization script for Dagster assets.
-
-This script runs the full pipeline end-to-end without requiring the Dagster UI
-or dev server to be running. It's designed to be called from GitHub Actions
-or other automation.
-
-Usage:
-    python scripts/materialize_all.py
-"""
-
-import sys
 import pathlib
 import subprocess
-import platform
+import sys
 
-PROJECT_ROOT = pathlib.Path(__file__).parent.parent
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# Platform-agnostic venv Python path
-if platform.system() == "Windows":
-    VENV_PYTHON = pathlib.Path(__file__).parent.parent / ".venv" / "Scripts" / "python.exe"
-    DBT_EXEC = pathlib.Path(__file__).parent.parent / ".venv" / "Scripts" / "dbt.exe"
-else:
-    VENV_PYTHON = pathlib.Path(__file__).parent.parent / ".venv" / "bin" / "python"
-    DBT_EXEC = pathlib.Path(__file__).parent.parent / ".venv" / "bin" / "dbt"
 
-print("=== Running World Bank ingestion ===")
-result = subprocess.run(
-    [str(VENV_PYTHON), "ingestion/run_worldbank.py"],
-    cwd=str(PROJECT_ROOT),
-    capture_output=True,
-    text=True
-)
-if result.returncode != 0:
-    print(f"World Bank ingestion failed: {result.stderr}")
-    sys.exit(1)
-print(result.stdout)
+def main():
+    dbt = [sys.executable, "-m", "dbt.cli.main"]
+    for script in ("run_worldbank.py", "run_psa_cpi.py", "run_psa_weights.py"):
+        subprocess.run([sys.executable, str(PROJECT_ROOT / "ingestion" / script)], cwd=PROJECT_ROOT, check=True)
+    subprocess.run([*dbt, "deps", "--profiles-dir", "."], cwd=PROJECT_ROOT / "transform", check=True)
+    subprocess.run([*dbt, "build", "--profiles-dir", "."], cwd=PROJECT_ROOT / "transform", check=True)
+    subprocess.run([sys.executable, str(PROJECT_ROOT / "export/build_export.py")], cwd=PROJECT_ROOT, check=True)
 
-print("=== Running PSA CPI ingestion ===")
-result = subprocess.run(
-    [str(VENV_PYTHON), "ingestion/run_psa_cpi.py"],
-    cwd=str(PROJECT_ROOT),
-    capture_output=True,
-    text=True
-)
-if result.returncode != 0:
-    print(f"PSA CPI ingestion failed: {result.stderr}")
-    sys.exit(1)
-print(result.stdout)
 
-print("=== Running dbt transformations ===")
-result = subprocess.run(
-    [str(DBT_EXEC), "run", "--profiles-dir=."],
-    cwd=str(PROJECT_ROOT / "transform"),
-    capture_output=True,
-    text=True
-)
-if result.returncode != 0:
-    print(f"dbt run failed: {result.stderr}")
-    sys.exit(1)
-print(result.stdout)
-
-print("=== Running JSON export ===")
-result = subprocess.run(
-    [str(VENV_PYTHON), "export/build_export.py"],
-    cwd=str(PROJECT_ROOT),
-    capture_output=True,
-    text=True
-)
-if result.returncode != 0:
-    print(f"JSON export failed: {result.stderr}")
-    sys.exit(1)
-print(result.stdout)
-
-print("=== All steps completed successfully ===")
+if __name__ == "__main__":
+    main()

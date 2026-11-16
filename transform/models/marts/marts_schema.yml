@@ -40,12 +40,36 @@ models:
           # GDP figures are absolute values with no sane universal range, so we skip
           # range-checking for those. This test uses a where clause to filter to the
           # percentage indicators only.
+          # max_value is 1500, not 100: Indonesia's verified 1960s hyperinflation
+          # observations are real World Bank data (1966 = 1136.3%, shown in the UI)
+          # - a 100 cap fails on genuine history. -20 stays: deflation deeper
+          # than that is genuinely anomalous for annual CPI change.
           - dbt_utils.accepted_range:
               arguments:
                 min_value: -20
-                max_value: 100
+                max_value: 1500
               config:
                 where: "indicator_code IN ('FP.CPI.TOTL.ZG', 'SL.UEM.TOTL.ZS')"
+
+  - name: dim_cpi_weights
+    description: "CPI expenditure weights at (geolocation, commodity) grain - static reference data for the personal inflation calculation."
+    columns:
+      - name: geolocation_name
+        tests:
+          - not_null
+          # The weights->fact referential check lives in the singular
+          # test tests/dim_cpi_weights_geos_have_cpi.sql - a schema
+          # relationships test can't express the name normalization the
+          # join needs (fact keeps PSA's raw ".." prefixes).
+      - name: commodity_name
+        tests:
+          - not_null
+      - name: weight_value
+        tests:
+          - not_null
+      - name: division_share
+        tests:
+          - not_null
 
   - name: fact_ph_detail
     description: "PSA CPI observations at (geolocation, commodity, year, month) grain - PH-detail companion to fact_country_comparison, kept separate due to differing time grain."

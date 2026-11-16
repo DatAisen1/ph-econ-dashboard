@@ -1,0 +1,48 @@
+{
+  "before": [
+    {
+      "domContentLoadedMs": 444.40000000596046,
+      "htmlDecodedBytes": 2363795,
+      "scriptDecodedBytes": 1081452,
+      "selectionMs": 183,
+      "errors": []
+    },
+    {
+      "domContentLoadedMs": 341.09999999403954,
+      "htmlDecodedBytes": 2363795,
+      "scriptDecodedBytes": 1081452,
+      "selectionMs": 167,
+      "errors": []
+    },
+    {
+      "domContentLoadedMs": 340.30000001192093,
+      "htmlDecodedBytes": 2363795,
+      "scriptDecodedBytes": 1081452,
+      "selectionMs": 193,
+      "errors": []
+    }
+  ],
+  "after": [
+    {
+      "domContentLoadedMs": 671.5999999940395,
+      "htmlDecodedBytes": 1237424,
+      "scriptDecodedBytes": 1071938,
+      "selectionMs": 165,
+      "errors": []
+    },
+    {
+      "domContentLoadedMs": 553.6000000238419,
+      "htmlDecodedBytes": 1237424,
+      "scriptDecodedBytes": 1071938,
+      "selectionMs": 528,
+      "errors": []
+    },
+    {
+      "domContentLoadedMs": 638.5999999940395,
+      "htmlDecodedBytes": 1237424,
+      "scriptDecodedBytes": 1071938,
+      "selectionMs": 190,
+      "errors": []
+    }
+  ]
+}

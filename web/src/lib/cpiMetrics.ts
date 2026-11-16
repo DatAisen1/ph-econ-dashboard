@@ -1,3 +1,4 @@
+import { indexByDate, shiftMonths } from "./periods";
 import { computeChange, type ChangeResult } from "@/lib/format";
 import type { PhCommodityRecord, PhDetailRecord } from "@/lib/types";
 
@@ -51,10 +52,11 @@ export function getCpiOverviewMetrics(
 
   const latest = phDetail[index];
   const nationalCpi = numeric(latest.PHILIPPINES);
-  const previousMonth = index >= 1 ? phDetail[index - 1] : null;
-  const twoMonthsAgo = index >= 2 ? phDetail[index - 2] : null;
-  const previousYear = index >= 12 ? phDetail[index - 12] : null;
-  const previousYearBefore = index >= 24 ? phDetail[index - 24] : null;
+  const byDate = indexByDate(phDetail);
+  const previousMonth = byDate.get(shiftMonths(latest.date, -1));
+  const twoMonthsAgo = byDate.get(shiftMonths(latest.date, -2));
+  const previousYear = byDate.get(shiftMonths(latest.date, -12));
+  const previousMonthYearAgo = byDate.get(shiftMonths(latest.date, -13));
   const foodRow = phCommodity.find(
     (row) => row.date === latest.date && row.geolocation_name === "PHILIPPINES",
   );
@@ -72,8 +74,58 @@ export function getCpiOverviewMetrics(
     foodCpi: numeric(foodRow?.[FOOD_COMMODITY_KEY]),
     nationalPrevious: numeric(previousMonth?.PHILIPPINES),
     nationalPreviousDate: previousMonth?.date ?? null,
-    yoyPrevious: computeChange(numeric(previousYear?.PHILIPPINES), numeric(previousYearBefore?.PHILIPPINES)),
+    yoyPrevious: computeChange(numeric(previousMonth?.PHILIPPINES), numeric(previousMonthYearAgo?.PHILIPPINES)),
     momPrevious: computeChange(numeric(previousMonth?.PHILIPPINES), numeric(twoMonthsAgo?.PHILIPPINES)),
     foodPrevious: numeric(previousFoodRow?.[FOOD_COMMODITY_KEY]),
   };
+}
+
+// Raw last-N series behind each KPI card, for the Datatype sparkline
+// glyphs. phDetail rows are assumed ascending by date (export order),
+// Calendar lookups preserve missing months.
+export type KpiSparkSeries = {
+  index: number[];
+  yoy: number[];
+  mom: number[];
+  food: number[];
+};
+
+export function kpiSparkSeries(
+  phDetail: PhDetailRecord[],
+  phCommodity: PhCommodityRecord[],
+  points = 12,
+): KpiSparkSeries {
+  const index: number[] = [];
+  const yoy: number[] = [];
+  const mom: number[] = [];
+  const food: number[] = [];
+
+  const byDate = indexByDate(phDetail);
+  for (let i = Math.max(0, phDetail.length - points); i < phDetail.length; i += 1) {
+    const current = numeric(phDetail[i].PHILIPPINES);
+    if (current !== null) index.push(current);
+
+    const yearAgo = numeric(byDate.get(shiftMonths(phDetail[i].date, -12))?.PHILIPPINES);
+    if (current !== null && yearAgo !== null && yearAgo !== 0) {
+      yoy.push(((current - yearAgo) / yearAgo) * 100);
+    }
+
+    const monthAgo = numeric(byDate.get(shiftMonths(phDetail[i].date, -1))?.PHILIPPINES);
+    if (current !== null && monthAgo !== null && monthAgo !== 0) {
+      mom.push(((current - monthAgo) / monthAgo) * 100);
+    }
+  }
+
+  // Commodity rows are per-geography; take the PHILIPPINES block's last
+  // `points` rows in date order.
+  const nationalRows = phCommodity
+    .filter((row) => row.geolocation_name === "PHILIPPINES")
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-points);
+  for (const row of nationalRows) {
+    const value = numeric(row[FOOD_COMMODITY_KEY]);
+    if (value !== null) food.push(value);
+  }
+
+  return { index, yoy, mom, food };
 }

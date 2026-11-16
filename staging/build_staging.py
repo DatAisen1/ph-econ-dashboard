@@ -13,7 +13,7 @@ import pandas as pd
 from transform import clean_observations, enrich_with_country_dim
 
 WAREHOUSE_DB = pathlib.Path(__file__).resolve().parent.parent / "warehouse.duckdb"
-SEED_PATH = pathlib.Path(__file__).parent.parent / "seeds" / "dim_country.csv"
+SEED_PATH = pathlib.Path(__file__).parent.parent / "seeds" / "seed_country_reference.csv"
 OUTPUT_DIR = pathlib.Path(__file__).parent / "output"
 
 
@@ -38,7 +38,7 @@ def main():
         unknown_countries = missing_region["country_code"].unique().tolist()
         print(
             f"WARNING: {len(missing_region)} rows have no country_dim match "
-            f"for countries {unknown_countries}. Update seeds/dim_country.csv."
+            f"for countries {unknown_countries}. Update seeds/seed_country_reference.csv."
         )
 
     dim_country.to_parquet(OUTPUT_DIR / "dim_country.parquet", index=False)

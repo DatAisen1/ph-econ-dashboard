@@ -24,12 +24,11 @@ OUTPUT_DIR = pathlib.Path(__file__).resolve().parent.parent.parent / "web" / "pu
 
 @asset(
     # Depends on the dbt mart assets. The key format for dbt models in
-    # dagster-dbt is [package_name, model_name]. Our dbt project is named
-    # "ph_econ" (see transform/dbt_project.yml).
+    # dagster-dbt uses the model name with the default translator.
     deps=[
-        ["ph_econ", "fact_ph_detail"],
-        ["ph_econ", "fact_country_comparison"],
-        ["ph_econ", "dim_country"],
+        ["fact_ph_detail"],
+        ["fact_country_comparison"],
+        ["dim_cpi_weights"],
     ],
     group_name="export",
     description="Reads dbt marts from warehouse.duckdb and writes static JSON files to web/public/data/.",

@@ -20,6 +20,14 @@ export type PhCommodityRecord = {
   [commodityName: string]: string | number | null;
 };
 
+// ph_weights.json - one row per geography, division keys (the same
+// strings used in ph_commodity.json) mapped to their official PSA
+// expenditure weight (0-100 share).
+export type PhWeightsRecord = {
+  geolocation_name: string;
+  [commodityName: string]: string | number | null;
+};
+
 export type CountryComparisonIndicator = {
   indicator_name: string;
   series: CountryComparisonRow[];
@@ -46,4 +54,5 @@ export type ExportMetadata = {
   ph_detail_row_count: number;
   ph_commodity_row_count?: number;
   country_comparison_indicator_count: number;
+  ph_weights_row_count?: number;
 };

@@ -1,10 +1,14 @@
-name: Dagster Daily Materialization
+name: Daily data refresh
 
 on:
   schedule:
     # Run daily at 06:00 UTC (14:00 PHT)
     - cron: '0 6 * * *'
   workflow_dispatch:  # Allow manual triggering
+
+concurrency:
+  group: daily-data-refresh
+  cancel-in-progress: false
 
 jobs:
   materialize:
@@ -25,6 +29,16 @@ jobs:
       - name: Run full materialization
         run: |
           python scripts/materialize_all.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate refreshed frontend
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
 
       - name: Commit updated JSON files
         run: |

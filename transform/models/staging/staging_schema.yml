@@ -32,3 +32,16 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+  - name: stg_psa_weights
+    description: "Typed CPI expenditure weights from the raw ingestion table."
+    columns:
+      - name: geolocation_name
+        tests:
+          - not_null
+      - name: commodity_name
+        tests:
+          - not_null
+      - name: weight_value
+        tests:
+          - not_null

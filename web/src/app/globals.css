@@ -4,66 +4,96 @@
    Runtime tokens are canonical; DESIGN.md mirrors these values. */
 :root {
   color-scheme: light;
-  --bg: #eef3f1;
+  --bg: #eaf1f7;
   --surface: #ffffff;
-  --surface-2: #e4eeea;
-  --text: #173e46;
-  --text-muted: #4f686b;
-  --blue: #24676c;
+  --surface-2: #dfe8ef;
+  --text: #152330;
+  --text-muted: #526473;
+  --blue: #1a6896;
   --green: #276443;
-  --orange: #965000;
+  --orange: #6950a1;
   --red: #a93932;
-  --hero-panel: #173e46;
-  --hero-ink: #eef3f1;
-  --hero-muted: #c7dbd8;
-  --hero-frame: #7caaa8;
-  --hero-accent: #e5af54;
+  --hero-panel: #152330;
+  --hero-ink: #eaf1f7;
+  --hero-muted: #bfcedb;
+  --hero-frame: #7294aa;
+  --hero-accent: #f25c1f;
+  --action: #f25c1f;
+  --action-ink: #0b0c0e;
+  --action-text: #f25c1f;
   --border: rgba(23, 62, 70, 0.14);
   --gridline: rgba(23, 62, 70, 0.09);
   --hero-bg: var(--bg);
   --radius-card: 16px;
   --radius-pill: 999px;
+
+  /* Country series: categorical hues kept distinct from the semantic
+     red/green price-change colors and the ember action color. PHL keeps
+     the primary blue; IDN reuses the violet comparison accent. */
+  --country-phl: var(--blue);
+  --country-idn: var(--orange);
+  --country-tha: #0f766e;
+  --country-vnm: #db2777;
+  --country-kor: #475569;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0c2024;
-  --surface: #132c31;
-  --surface-2: #1c383d;
-  --text: #eef3f1;
-  --text-muted: #acc2c0;
-  --blue: #82c9c4;
+  --bg: #0b0c0e;
+  --surface: #111820;
+  --surface-2: #1b2631;
+  --text: #eaf1f7;
+  --text-muted: #afbfcd;
+  --blue: #9fd4f2;
   --green: #8ed0a1;
-  --orange: #f0bb72;
+  --orange: #c4afff;
   --red: #ffada3;
-  --hero-panel: #173e46;
-  --hero-ink: #eef3f1;
-  --hero-muted: #c7dbd8;
-  --hero-frame: #7caaa8;
-  --hero-accent: #e5af54;
+  --hero-panel: #152330;
+  --hero-ink: #eaf1f7;
+  --hero-muted: #bfcedb;
+  --hero-frame: #7294aa;
+  --hero-accent: #f25c1f;
+  --action: #f25c1f;
+  --action-ink: #0b0c0e;
+  --action-text: #f25c1f;
   --border: rgba(199, 219, 216, 0.16);
   --gridline: rgba(199, 219, 216, 0.09);
+
+  --country-phl: var(--blue);
+  --country-idn: var(--orange);
+  --country-tha: #2dd4bf;
+  --country-vnm: #f472b6;
+  --country-kor: #94a3b8;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
     color-scheme: dark;
-    --bg: #0c2024;
-    --surface: #132c31;
-    --surface-2: #1c383d;
-    --text: #eef3f1;
-    --text-muted: #acc2c0;
-    --blue: #82c9c4;
+    --bg: #0b0c0e;
+    --surface: #111820;
+    --surface-2: #1b2631;
+    --text: #eaf1f7;
+    --text-muted: #afbfcd;
+    --blue: #9fd4f2;
     --green: #8ed0a1;
-    --orange: #f0bb72;
+    --orange: #c4afff;
     --red: #ffada3;
-    --hero-panel: #173e46;
-    --hero-ink: #eef3f1;
-    --hero-muted: #c7dbd8;
-    --hero-frame: #7caaa8;
-    --hero-accent: #e5af54;
+    --hero-panel: #152330;
+    --hero-ink: #eaf1f7;
+    --hero-muted: #bfcedb;
+    --hero-frame: #7294aa;
+    --hero-accent: #f25c1f;
+  --action: #f25c1f;
+  --action-ink: #0b0c0e;
+  --action-text: #f25c1f;
     --border: rgba(199, 219, 216, 0.16);
     --gridline: rgba(199, 219, 216, 0.09);
+
+    --country-phl: var(--blue);
+    --country-idn: var(--orange);
+    --country-tha: #2dd4bf;
+    --country-vnm: #f472b6;
+    --country-kor: #94a3b8;
   }
 }
 
@@ -77,6 +107,9 @@
   --color-muted: var(--text-muted);
   --color-institutional: var(--blue);
   --color-accent: var(--blue);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-action-text: var(--action-text);
   --color-green: var(--green);
   --color-signal: var(--orange);
   --color-alert: var(--red);
@@ -106,6 +139,11 @@ html {
 }
 
 body {
+  /* next/font exposes --font-geist* on <body>; @theme inline does not
+     emit runtime variables, so bridge the names plain CSS and chart
+     configs reference. */
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -227,14 +265,14 @@ html, body, * {
 /* Brand expression is concentrated in the opening observation. */
 .page-heading { margin-bottom: 1.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
 .page-title { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.15; letter-spacing: -0.04em; font-weight: 600; }
-.eyebrow { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-muted); }
+.eyebrow { font-family: var(--font-sans); font-size: 11px; line-height: 1.5; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-muted); }
 .hero-layout { display: grid; gap: 2rem; padding-block: 2.25rem; }
 .hero-title { margin-top: 1.25rem; font-size: clamp(2.25rem, 4.7vw, 4rem); line-height: 1.04; font-weight: 600; letter-spacing: -0.055em; }
 .hero-title span { display: block; }
 .hero-title .hero-home { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-style: italic; letter-spacing: -0.045em; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 1.5rem; }
-.button-primary { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 1rem; border: 1px solid transparent; border-radius: 10px; background: var(--text); color: var(--bg); padding: 0.75rem 1.25rem; font-size: 14px; font-weight: 600; }
-.button-primary:hover { background: var(--blue); color: var(--bg); }
+.button-primary { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 1rem; border: 1px solid transparent; border-radius: 10px; background: var(--action); color: var(--action-ink); padding: 0.75rem 1.25rem; font-size: 14px; font-weight: 600; }
+.button-primary:hover { background: color-mix(in srgb, var(--action) 85%, white); color: var(--action-ink); }
 .button-primary:active { filter: brightness(0.9); }
 .hero-secondary { display: inline-flex; min-height: 44px; align-items: center; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border); }
 .hero-secondary:hover { color: var(--blue); text-decoration-color: currentColor; }
@@ -274,3 +312,34 @@ html, body, * {
   .observation-context { margin-top: 0.75rem; font-size: 13px; }
   .observation-example { display: block; border-top: 1px solid var(--hero-frame); margin-top: 1.5rem; padding-top: 1rem; font-size: 13px; line-height: 1.65; color: var(--hero-muted); }
 }
+
+/* Weekly briefing: observation first on phones, national trend first on desktop. */
+.hero-layout { gap: 1.5rem; }
+.hero-intro { grid-column: 1 / -1; }
+.hero-title { font-size: clamp(2rem, 3vw, 3rem); margin-top: .5rem; }
+.hero-title span { display: inline; }
+.briefing-chart { min-width: 0; }
+.observation { align-self: stretch; }
+.observation-header, .observation-summary { display: block; }
+.observation-header time { display: block; margin-top: .75rem; }
+.observation-context { margin-top: .75rem; }
+.observation-example { display: block; border-top: 1px solid var(--hero-frame); margin-top: 1.25rem; padding-top: 1rem; font-size: 13px; line-height: 1.65; color: var(--hero-muted); }
+.observation-example strong { color: var(--hero-accent); }
+.regional-pair > :first-child { order: 2; }
+.regional-pair > :last-child { order: 1; }
+@media (min-width: 1024px) {
+ .hero-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; padding-block: 2rem; }
+ .briefing-chart { grid-column: 1; grid-row: 2; }
+ .observation { grid-column: 2; grid-row: 2; }
+ .regional-pair > :first-child, .regional-pair > :last-child { order: initial; }
+}
+
+@media (max-width: 399px) { .dashboard-toolbar { grid-template-columns: minmax(0, 1fr); } }
+
+/* Ember guides actions; blue remains the data and keyboard-focus color. */
+.button-neutral:hover { border-color: var(--action-text); color: var(--action-text); background: color-mix(in srgb, var(--action) 8%, var(--surface)); }
+.section-jumps a:hover { color: var(--action-text); border-color: var(--action-text); }
+.hero-secondary { color: var(--action-text); }
+.observation .hero-secondary { color: var(--hero-accent); }
+.hero-secondary:hover { text-decoration-color: currentColor; }
+details > summary::marker { color: var(--action-text); }

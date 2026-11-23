@@ -111,7 +111,7 @@ try {
         const response = await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
         assert.equal(response.status(), 200, route);
         assert.equal(await page.locator("h1").count(), 1, `${route} has one main heading`);
-        if (route === "/") await page.getByRole("img", {name: /^CPI trend chart/}).locator("svg.recharts-surface").waitFor();
+        if (route === "/") await page.getByRole("region", {name: "National inflation briefing"}).locator("svg.recharts-surface").waitFor();
         await page.waitForTimeout(400);
         await page.screenshot({
           path: `${OUT}/${routeName}-${vp.name}-${scheme}.png`,

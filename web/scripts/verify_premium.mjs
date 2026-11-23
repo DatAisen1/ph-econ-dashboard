@@ -81,6 +81,7 @@ try {
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction(() => document.querySelector('[aria-label="Category comparison table"]').scrollLeft > 0);
 
+  await page.getByRole("button", {name: "Show long-term chart", exact: true}).click();
   const actions = page.getByRole("button",{name:"CPI trend chart actions"});
   await actions.focus(); await page.keyboard.press("ArrowDown");
   const menu = page.getByRole("menu",{name:"CPI trend chart actions"});

@@ -129,6 +129,7 @@ export default function CalculatorView({
       return;
     }
     setBudgetError(null);
+    if (nextBudget === budget) return;
     if (nextBudget === 0) {
       setBudget(0);
       refill(region, 0);

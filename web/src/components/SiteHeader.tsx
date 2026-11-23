@@ -36,7 +36,7 @@ export default function SiteHeader() {
               key={link.href}
               href={link.href}
               aria-current={pathname === link.href ? "page" : undefined}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg px-2.5 text-sm text-muted transition-colors hover:bg-ink/5 hover:text-ink aria-[current=page]:bg-accent/10 aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg px-2.5 text-sm text-muted transition-colors hover:bg-ink/5 hover:text-ink aria-[current=page]:bg-action/15 aria-[current=page]:font-semibold aria-[current=page]:text-action-text"
             >
               {link.label}
             </Link>

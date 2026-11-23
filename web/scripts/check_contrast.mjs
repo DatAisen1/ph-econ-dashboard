@@ -14,7 +14,7 @@ export async function auditContrast(page) {
     }
     const failures = [];
     for (const bg of ["--bg", "--surface", "--surface-2"]) {
-      for (const fg of ["--text", "--text-muted", "--blue", "--green", "--red", "--orange"]) {
+      for (const fg of ["--text", "--text-muted", "--blue", "--green", "--red", "--orange", "--action-text"]) {
         const a = luminance(color(fg)), b = luminance(color(bg));
         const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
         if (ratio < 4.5) failures.push(`${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
@@ -25,6 +25,8 @@ export async function auditContrast(page) {
       const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
       if (ratio < 4.5) failures.push(`${fg} on observation: ${ratio.toFixed(2)}:1`);
     }
+    const action = luminance(color("--action")), actionInk = luminance(color("--action-ink"));
+    if ((Math.max(action, actionInk) + .05) / (Math.min(action, actionInk) + .05) < 4.5) failures.push("action button contrast");
     probe.remove();
     return failures;
   });

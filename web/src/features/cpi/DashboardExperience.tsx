@@ -1,32 +1,29 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { unpackCommodityData, type CommodityPayload } from "@/lib/commodityPayload";
 import dynamic from "next/dynamic";
 import ChartErrorBoundary from "@/components/ui/ChartErrorBoundary";
-import CpiKpiSection from "@/features/cpi/CpiKpiSection";
 import CpiTrendChart from "@/features/cpi/CpiTrendChart";
 import DataProvenance from "@/components/DataProvenance";
 import LastUpdated from "@/components/LastUpdated";
 import SegmentedControlMetric from "@/components/ui/SegmentedControlMetric";
 import Panel from "@/components/ui/Panel";
 import RegionalMapPanel from "@/features/cpi/RegionalMapPanel";
-import WhatsHappening from "@/features/cpi/WhatsHappening";
 import { DashboardFiltersProvider, useDashboardFilters } from "@/features/cpi/DashboardFilters";
-import { getCpiOverviewMetrics, kpiSparkSeries } from "@/lib/cpiMetrics";
+import { getCpiOverviewMetrics } from "@/lib/cpiMetrics";
 import { formatDateLabel } from "@/lib/format";
-import { dashboardHeadline, divisionDrivers } from "@/lib/plainLanguage";
 import type { ExportMetadata, PhCommodityRecord, PhDetailRecord, PhWeightsRecord, RegionGeoJson } from "@/lib/types";
 
 // Split larger charts into separate bundles. They still mount immediately.
 const CommodityTrendChart = dynamic(() => import("@/features/cpi/CommodityTrendChart"), {
-  loading: () => <div className="h-72 animate-pulse rounded-xl bg-raised" />,
+  loading: () => <div className="h-72 rounded-xl bg-raised p-4" role="status">Loading category trends…</div>,
 });
 const RegionalComparisonTable = dynamic(() => import("@/features/cpi/RegionalComparisonTable"), {
-  loading: () => <div className="h-60 animate-pulse rounded-xl bg-raised" />,
+  loading: () => <div className="h-96 rounded-xl bg-raised p-4" role="status">Loading regional rankings…</div>,
 });
 const CommodityBreakdownChart = dynamic(() => import("@/features/cpi/CommodityBreakdownChart"), {
-  loading: () => <div className="h-80 animate-pulse rounded-xl bg-raised" />,
+  loading: () => <div className="h-80 rounded-xl bg-raised p-4" role="status">Loading categories…</div>,
 });
 
 // Chapter header for the dashboard's narrative sections. Each section
@@ -57,7 +54,6 @@ function Section({
 function MonthlyDashboard({
   phDetail,
   phCommodity,
-  phWeights,
   regions,
   metadata,
 }: {
@@ -67,6 +63,7 @@ function MonthlyDashboard({
   regions: RegionGeoJson;
   metadata: ExportMetadata;
 }) {
+  const [showTrends, setShowTrends] = useState(false);
   const { availablePeriods, selectedPeriod, setSelectedPeriod, selectedRegion, setSelectedRegion, metric, setMetric, resetFilters } =
     useDashboardFilters();
   const selectedDetail = useMemo(
@@ -81,11 +78,6 @@ function MonthlyDashboard({
     () => getCpiOverviewMetrics(selectedDetail, selectedCommodity, selectedPeriod),
     [selectedCommodity, selectedDetail, selectedPeriod],
   );
-  const sparks = useMemo(() => kpiSparkSeries(selectedDetail, selectedCommodity), [selectedDetail, selectedCommodity]);
-  const headline = useMemo(() => {
-    if (!metrics.latestDate) return null;
-    return dashboardHeadline(metrics, divisionDrivers(selectedCommodity, phWeights, metrics.latestDate));
-  }, [metrics, selectedCommodity, phWeights]);
   const periodLabel = selectedPeriod ? formatDateLabel(selectedPeriod) : "Unavailable";
   const regionNames = useMemo(
     () => [
@@ -100,7 +92,7 @@ function MonthlyDashboard({
       {/* Masthead: title + global controls */}
       <div className="mb-5">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div><p className="eyebrow mb-2">Monthly price briefing</p><h2 className="page-title">Philippine CPI</h2></div>
+          <div><p className="eyebrow mb-2">Explore the observations</p><h2 className="page-title">What does this mean where you live?</h2></div>
           <div className="mt-1">
             <LastUpdated isoTimestamp={metadata.exported_at_utc} />
           </div>
@@ -145,66 +137,26 @@ function MonthlyDashboard({
         </div>
       </div>
 
-      <p className="mb-3 text-xs leading-relaxed text-muted">National summary for {periodLabel}. {selectedRegion ? `Comparing ${selectedRegion} in the charts below.` : "Choose a region to compare with the national picture."} Trend charts show the CPI index.</p>
+      <p className="mb-3 text-xs leading-relaxed text-muted">Exploration for {periodLabel}. {selectedRegion ? `Comparing ${selectedRegion} in the charts below.` : "Choose a region to compare with the national picture."} The filters only change the exploration below; the briefing above stays on the latest national observation.</p>
+      <p className="mb-4 rounded-xl bg-raised p-4 text-sm leading-relaxed"><strong>Choose what you want to know.</strong> YoY compares with the same month last year. MoM compares with last month. Index compares with 2018. Regional index rankings do not tell you which region is cheapest.</p>
       <nav aria-label="On this page" className="section-jumps">
-        <a href="#national-overview">Overview</a>
-        <a href="#price-trends">Price trends</a>
+
+        <a href="#price-trends">Long-term detail</a>
         <a href="#spending-categories">Categories</a>
         <a href="#regional-prices">Regions</a>
       </nav>
       {metrics.latestDate && metrics.nationalCpi !== null ? (
         <>
-          {headline && <WhatsHappening headline={headline} />}
-          <CpiKpiSection metrics={metrics} sparks={sparks} />
+
+
 
           <div className="space-y-10">
             <Section
-              id="price-trends"
-              title="How prices have moved"
-              sub="The national CPI index since 2018 - the long view."
-            >
-              <Panel
-                title="CPI trend"
-                subtitle={`Index level (2018 = 100) · ${selectedRegion ? `Philippines vs ${selectedRegion}` : "Philippines"}`}
-              >
-                <ChartErrorBoundary label="CPI trend chart">
-                  <CpiTrendChart data={selectedDetail} highlightKey={selectedRegion} />
-                </ChartErrorBoundary>
-              </Panel>
-            </Section>
-
-            <Section
-              id="spending-categories"
-              title="What's driving prices"
-              sub="Which spending categories are moving most."
-            >
-              <div className="grid items-stretch gap-4 lg:grid-cols-2">
-                <Panel
-                  title="Category breakdown"
-                  subtitle={metric === "index" ? "Index (2018 = 100) by category" : metric === "yoy" ? "Year-over-year change by category" : "Month-over-month change by category"}
-                >
-                  <ChartErrorBoundary label="Commodity breakdown chart">
-                    <CommodityBreakdownChart data={selectedCommodity} regions={regionNames} />
-                  </ChartErrorBoundary>
-                </Panel>
-
-                <Panel
-                  title="Category trends"
-                  subtitle="Division CPI over time vs the all-items line"
-                >
-                  <ChartErrorBoundary label="Commodity trend chart">
-                    <CommodityTrendChart data={selectedCommodity} regions={regionNames} />
-                  </ChartErrorBoundary>
-                </Panel>
-              </div>
-            </Section>
-
-            <Section
               id="regional-prices"
-              title="Where prices differ"
-              sub="The same measure, region by region."
+              title="How does your region compare?"
+              sub={`${periodLabel} · ${selectedRegion ?? "All regions"} · ${metric === "index" ? "CPI (2018 = 100)" : `${metric.toUpperCase()} (%)`}`}
             >
-              <div className="grid items-stretch gap-4 lg:grid-cols-2">
+              <div className="regional-pair grid items-stretch gap-4 lg:grid-cols-2">
                 <ChartErrorBoundary label="Regional map">
                   <RegionalMapPanel phDetail={selectedDetail} geojson={regions} metric={metric} />
                 </ChartErrorBoundary>
@@ -219,6 +171,49 @@ function MonthlyDashboard({
                 </Panel>
               </div>
             </Section>
+            <Section
+              id="spending-categories"
+              title="Which parts of your spending changed?"
+              sub={`${periodLabel} · ${selectedRegion ?? "Philippines (national)"}`}
+            >
+              <div className="grid items-stretch gap-4 lg:grid-cols-2">
+                <Panel
+                  title="Category breakdown"
+                  subtitle={metric === "index" ? "Index (2018 = 100) by category" : metric === "yoy" ? "Year-over-year change by category" : "Month-over-month change by category"}
+                >
+                  <ChartErrorBoundary label="Commodity breakdown chart">
+                    <CommodityBreakdownChart data={selectedCommodity} regions={regionNames} />
+                  </ChartErrorBoundary>
+                </Panel>
+
+                <details className="card p-4"><summary className="cursor-pointer py-2 font-semibold">Explore category trends over time</summary><Panel
+                  title="Category trends"
+                  subtitle="Division CPI over time vs the all-items line"
+                >
+                  <ChartErrorBoundary label="Commodity trend chart">
+                    <CommodityTrendChart data={selectedCommodity} regions={regionNames} />
+                  </ChartErrorBoundary>
+                </Panel></details>
+              </div>
+            </Section>
+
+            <Section
+              id="price-trends"
+              title="How prices have moved"
+              sub={`National CPI and regional comparison through ${periodLabel}.`}
+            >
+              <p className="mb-3 text-sm text-muted">The CPI index tracks a basket over time: 100 is its 2018 starting point. An index of 140 means that basket costs 40% more than in 2018. It does not compare peso prices between regions.</p>
+              <button className="button-neutral mb-4" aria-expanded={showTrends} onClick={() => setShowTrends(!showTrends)}>{showTrends ? "Hide long-term chart" : "Show long-term chart"}</button>
+              {showTrends && <Panel
+                title="CPI trend"
+                subtitle={`Index level (2018 = 100) · ${selectedRegion ? `Philippines vs ${selectedRegion}` : "Philippines"}`}
+              >
+                <ChartErrorBoundary label="CPI trend chart">
+                  <CpiTrendChart data={selectedDetail} highlightKey={selectedRegion} />
+                </ChartErrorBoundary>
+              </Panel>}
+            </Section>
+
           </div>
 
           <DataProvenance

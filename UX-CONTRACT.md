@@ -42,3 +42,7 @@ UI language is English. Household values use en-PH formatting. Calendar observat
 This is a read-only snapshot application with no live browser data API. The current snapshot stays usable after going offline once loaded. Do not invent queued writes, authentication/session states, or live refresh promises. Chart failures retain an inline retry boundary; no-series states provide an explanation and reset path.
 
 The home hero shows the latest national snapshot independently of dashboard filters. Explore the data and section links preserve query parameters and move focus to their named content targets. Dashboard periods are offered newest first. National indicators remain labeled national when comparing a region.
+
+The latest briefing and marker use the same latest valid national annual comparison. Regional table buttons expose aria-pressed and update the shared geography filter; selected rows have a text label. No selection animation is required.
+
+The homepage leads with a calculated plain-language annual price comparison and the change from the previous month’s annual rate. The national chart defaults to 12 calendar months with full history available. Long-term index and category trend views are optional disclosures. Explain annual change, monthly change, and the 2018 index beside exploration; never describe regional indices as relative living costs.

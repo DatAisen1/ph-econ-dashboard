@@ -31,16 +31,28 @@ import ChartMenu from "@/components/ui/ChartMenu";
 // Fixed palette per country so a given country is always the same color
 // across indicators - consistency matters more here than aesthetic
 // variety, since the person comparing charts needs PHL to mean the same
-// thing every time they see it.
+// thing every time they see it. Hues come from the --country-* tokens in
+// globals.css: categorical colors kept clear of the semantic red/green
+// price-change colors and the ember action color.
 export const COUNTRY_COLORS: Record<string, string> = {
-  PHL: "var(--blue)",
-  IDN: "var(--orange)",
-  THA: "var(--green)",
-  VNM: "var(--red)",
-  KOR: "var(--color-muted)",
+  PHL: "var(--country-phl)",
+  IDN: "var(--country-idn)",
+  THA: "var(--country-tha)",
+  VNM: "var(--country-vnm)",
+  KOR: "var(--country-kor)",
 };
 
-const COUNTRY_NAMES: Record<string, string> = {
+// Dash patterns back up the hues so series stay separable for
+// color-blind readers and where lines overlap. PHL stays solid.
+const COUNTRY_DASHES: Record<string, string | undefined> = {
+  PHL: undefined,
+  IDN: "7 3",
+  THA: "2 3",
+  VNM: "9 3 2 3",
+  KOR: "4 4",
+};
+
+export const COUNTRY_NAMES: Record<string, string> = {
   PHL: "Philippines",
   IDN: "Indonesia",
   THA: "Thailand",
@@ -150,7 +162,8 @@ export default function CountryComparisonChart({
                 dataKey={code}
                 name={COUNTRY_NAMES[code] ?? code}
                 stroke={COUNTRY_COLORS[code]}
-                strokeWidth={2}
+                strokeWidth={code === "PHL" ? 2.5 : 2}
+                strokeDasharray={COUNTRY_DASHES[code]}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 dot={false}

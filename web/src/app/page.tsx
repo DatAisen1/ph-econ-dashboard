@@ -6,6 +6,7 @@ import metadata from "../../public/data/metadata.json";
 import { packCommodityData } from "@/lib/commodityPayload";
 import { getCpiOverviewMetrics } from "@/lib/cpiMetrics";
 import DashboardExperience from "@/features/cpi/DashboardExperience";
+import NationalBriefingChart from "@/features/cpi/NationalBriefingChart";
 import Hero from "@/components/Hero";
 import type {
   ExportMetadata,
@@ -28,9 +29,12 @@ const meta = metadata as ExportMetadata;
 const regions = regionsGeoJson as unknown as RegionGeoJson;
 // Latest national YoY for the hero viewfinder - same metric the KPI
 // section computes, just evaluated once at build/request time.
+const briefingSeries = phDetail.map(row => ({date: row.date, value: getCpiOverviewMetrics(phDetail, [], row.date).yoy?.percent ?? null}));
+const latestComparable = briefingSeries.findLast(row => row.value !== null);
 const heroMetrics = getCpiOverviewMetrics(
   phDetail,
   phCommodityData as unknown as PhCommodityRecord[],
+  latestComparable?.date,
 );
 
 export default function Home() {
@@ -40,7 +44,8 @@ export default function Home() {
         latestPeriod={heroMetrics.latestDate}
         yoyPercent={heroMetrics.yoy?.percent ?? null}
         yoyReferencePeriod={heroMetrics.yoyDate}
-      />
+        explanation={heroMetrics.yoy && heroMetrics.yoyPrevious && heroMetrics.yoy.percent > 0 && heroMetrics.yoy.percent < heroMetrics.yoyPrevious.percent ? "Inflation slowed from the previous month, but prices were still higher than a year earlier." : null}
+      ><NationalBriefingChart series={briefingSeries} /></Hero>
       <div id="dashboard" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-28 px-4 py-8 sm:px-6 sm:py-10">
         <DashboardExperience
           phDetail={phDetail}

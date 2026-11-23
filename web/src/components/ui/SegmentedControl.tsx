@@ -41,7 +41,7 @@ export default function SegmentedControl<T extends string>({
       {/* Sliding highlight behind the active option */}
       <span
         aria-hidden
-        className="absolute inset-y-1 rounded-full bg-panel shadow-sm transition-[left] duration-200 ease"
+        className="absolute inset-y-1 rounded-full bg-action shadow-sm transition-[left] duration-200 ease"
         style={{
           left: `calc(${(activeIndex / options.length) * 100}% + 4px)`,
           width: `calc(${100 / options.length}% - 4px)`,
@@ -60,7 +60,7 @@ export default function SegmentedControl<T extends string>({
           onClick={() => onChange(option.value)}
           onKeyDown={handleKeyDown}
           className={`relative z-10 inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full px-3 text-[13px] transition-colors duration-200 pointer-fine:min-h-[32px] ${
-            option.value === value ? "font-semibold text-ink" : "text-muted hover:text-ink"
+            option.value === value ? "font-semibold text-action-ink" : "text-muted hover:text-ink"
           }`}
         >
           {option.label}

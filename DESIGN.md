@@ -4,34 +4,40 @@
   "name": "Tanaw",
   "description": "A public-statistics briefing for Philippine household prices and regional economic comparisons.",
   "colors": {
-    "page-light": "#eef3f1",
+    "page-light": "#eaf1f7",
     "panel-light": "#ffffff",
-    "raised-light": "#e4eeea",
-    "text-light": "#173e46",
-    "muted-light": "#4f686b",
-    "primary-light": "#24676c",
+    "raised-light": "#dfe8ef",
+    "text-light": "#152330",
+    "muted-light": "#526473",
+    "primary-light": "#1a6896",
     "success-light": "#276443",
-    "warning-light": "#965000",
+    "warning-light": "#6950a1",
     "alert-light": "#a93932",
-    "page-dark": "#0c2024",
-    "panel-dark": "#132c31",
-    "raised-dark": "#1c383d",
-    "text-dark": "#eef3f1",
-    "muted-dark": "#acc2c0",
-    "primary-dark": "#82c9c4",
+    "page-dark": "#0b0c0e",
+    "panel-dark": "#111820",
+    "raised-dark": "#1b2631",
+    "text-dark": "#eaf1f7",
+    "muted-dark": "#afbfcd",
+    "primary-dark": "#9fd4f2",
     "success-dark": "#8ed0a1",
-    "warning-dark": "#f0bb72",
+    "warning-dark": "#c4afff",
     "alert-dark": "#ffada3",
-    "hero-panel-light": "#173e46",
-    "hero-ink-light": "#eef3f1",
-    "hero-muted-light": "#c7dbd8",
-    "hero-frame-light": "#7caaa8",
-    "hero-accent-light": "#e5af54",
-    "hero-panel-dark": "#173e46",
-    "hero-ink-dark": "#eef3f1",
-    "hero-muted-dark": "#c7dbd8",
-    "hero-frame-dark": "#7caaa8",
-    "hero-accent-dark": "#e5af54"
+    "hero-panel-light": "#152330",
+    "hero-ink-light": "#eaf1f7",
+    "hero-muted-light": "#bfcedb",
+    "hero-frame-light": "#7294aa",
+    "hero-accent-light": "#f25c1f",
+    "hero-panel-dark": "#152330",
+    "hero-ink-dark": "#eaf1f7",
+    "hero-muted-dark": "#bfcedb",
+    "hero-frame-dark": "#7294aa",
+    "hero-accent-dark": "#f25c1f",
+    "action-light": "#f25c1f",
+    "action-ink-light": "#0b0c0e",
+    "action-text-light": "#f25c1f",
+    "action-dark": "#f25c1f",
+    "action-ink-dark": "#0b0c0e",
+    "action-text-dark": "#f25c1f"
   },
   "typography": {
     "body": {
@@ -75,9 +81,9 @@
 
 ## Overview
 
-The user selected **Tanaw** as the product name on 16 November 2026. The brand foundation and proposed identity are recorded in [docs/brand/tanaw.md](docs/brand/tanaw.md). The current UI refinement applies the Estuary, Mist, Tide, and Marigold direction across the runtime. The home hero introduces the brand; the dashboard and other routes prioritize data exploration.
+The user selected **Tanaw** as the product name on 16 November 2026. The brand foundation and proposed identity are recorded in [docs/brand/tanaw.md](docs/brand/tanaw.md). The current UI refinement applies the Pitch Black, Arctic Blue, Cool White, and Ember Orange direction across the runtime. The home hero introduces the brand; the dashboard and other routes prioritize data exploration.
 
-The interface is a public-statistics briefing for people checking how prices affect Philippine households. The signature is a viewfinder around one dated national observation. Estuary ink and Mist surfaces continue into the charts, forms, and navigation. Marigold marks the observation and plain-language briefing; it does not encode price direction.
+The interface is a public-statistics briefing for people checking how prices affect Philippine households. The signature is a viewfinder around one dated national observation. Neutral black and cool white surfaces continue into the charts, forms, and navigation. Ember Orange marks the observation and plain-language briefing; it does not encode price direction.
 
 This is a product interface across CPI, comparison, calculator, and about routes. Keep navigation, geography names, chart controls, and source disclosure familiar. The compact home hero links directly into exploration. Avoid decorative imagery, ticker-like animation, ornamental numbering, and visual cues that imply live market data.
 
@@ -89,7 +95,7 @@ Runtime tokens remain owned by web/src/app/globals.css. This file mirrors their 
 
 ## Colors
 
-Teal identifies chart emphasis, links, selection, and focus. The legacy --blue variable is the shared teal accent adapter. Red and green describe positive and negative price changes; text and signed values carry the meaning as well. They do not mean a payment succeeded or failed. Orange is a comparison-series accent. Keep categorical series colors stable through the shared chart metadata.
+Arctic Blue identifies chart emphasis, links, selection, and focus. The legacy --blue variable is the shared blue accent adapter. Red and green describe positive and negative price changes; text and signed values carry the meaning as well. They do not mean a payment succeeded or failed. Violet is the comparison-series accent; Ember Orange marks the latest observation and primary actions. Keep categorical series colors stable through the shared chart metadata.
 
 Light and dark palettes map the same roles. Muted text remains legible against page, panel, and raised surfaces. Forced-colors mode keeps native controls and scrollbars operable. Color contrast checks read computed browser styles instead of duplicated hex values.
 
@@ -154,8 +160,18 @@ Use short state feedback, not decorative motion. Existing reduced-motion CSS dis
 | --- | --- |
 | Hero used Tanaw colors while all other routes used neutral gray and blue | Shared runtime tokens now carry the Tanaw palette in both themes. |
 | Home had two h1 headings and a nonfocusable exploration anchor | Hero owns h1; dashboard and section anchors accept keyboard focus. |
-| Mobile hero observation used desktop dimensions | Compact horizontal observation on phones; purchasing-power example appears on desktop. |
+| Mobile hero observation used desktop dimensions | Compact horizontal observation on phones; purchasing-power example appears at every width. |
 | Hero baseline and marker resembled an unscaled chart | Removed the decorative scale; the observation uses a dated value and a computed basket example. |
 | Budget scaled amounts on every keystroke | Commit spending changes on blur or Enter; preserve basket proportions while typing. |
 
 The hero palette roles are mirrored through premium-ui.json, including the inverse observation text and background. The latest hero snapshot is independent of historical dashboard filters. Observation periods remain beside values. The dashboard explicitly labels its national summary and regional comparison scope.
+
+## Weekly briefing redesign
+
+The opening national YoY chart takes two-thirds of desktop width and the viewfinder one-third. On phones the observation and national basket estimate precede the chart. Both use the latest valid annual comparison, independently of exploration filters. Gaps remain gaps. Regional map and ranked table precede categories; the table comes first on phones. Region buttons share URL-backed selection with the map. Ember marks the latest point, basket, and actions; violet distinguishes peers. Existing system/light/dark controls remain available.
+
+The homepage leads with a calculated plain-language annual price comparison and the change from the previous month’s annual rate. The national chart defaults to 12 calendar months with full history available. Long-term index and category trend views are optional disclosures. Explain annual change, monthly change, and the 2018 index beside exploration; never describe regional indices as relative living costs.
+
+## Ember action accents
+
+Ember Orange now owns primary buttons, active navigation, selected metric controls, and disclosure accents. `--action` is the filled background; `--action-ink` supplies dark button text in both themes. `--action-text` uses a darker burnt orange on light surfaces. Blue still owns data series, geographic selection, and keyboard focus. These tokens are mirrored in frontmatter and premium-ui.json.

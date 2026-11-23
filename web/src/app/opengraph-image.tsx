@@ -45,7 +45,7 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#000000",
+          background: "#0b0c0e",
           padding: 64,
           fontFamily: "Geist Mono",
         }}

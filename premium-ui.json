@@ -48,6 +48,9 @@
     "hero-ink": "hero-ink",
     "hero-muted": "hero-muted",
     "hero-frame": "hero-frame",
-    "hero-accent": "hero-accent"
+    "hero-accent": "hero-accent",
+    "action": "action",
+    "action-ink": "action-ink",
+    "action-text": "action-text"
   }
 }

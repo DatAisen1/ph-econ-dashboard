@@ -1,5 +1,6 @@
 "use client";
 
+import { useDashboardFilters } from "./DashboardFilters";
 import { shiftMonths } from "@/lib/periods";
 import { useMemo, useState } from "react";
 import SegmentedControlMetric from "@/components/ui/SegmentedControlMetric";
@@ -41,6 +42,7 @@ export default function RegionalComparisonTable({
   metric: RegionalMetric;
   onMetricChange: (metric: RegionalMetric) => void;
 }) {
+  const { selectedRegion, setSelectedRegion } = useDashboardFilters();
   const [sortDescending, setSortDescending] = useState(true);
   const latestDate = data.at(-1)?.date ?? "";
   const rows = useMemo(() => {
@@ -100,9 +102,9 @@ export default function RegionalComparisonTable({
                         ? "text-green"
                         : "text-ink";
                 return (
-                  <tr key={row.region} className="border-t border-ink/6 transition-colors hover:bg-ink/4">
+                  <tr key={row.region} className={`border-t border-ink/6 transition-colors hover:bg-ink/4 ${selectedRegion === row.region ? "bg-accent/10" : ""}`}>
                     <td className="tnum py-2.5 pr-2 text-xs text-muted">{index + 1}</td>
-                    <td className="py-2.5 pr-4">{row.region}</td>
+                    <td className="py-2.5 pr-4"><button type="button" aria-pressed={selectedRegion === row.region} onClick={() => setSelectedRegion(selectedRegion === row.region ? null : row.region)} className="min-h-11 text-left hover:text-accent">{row.region}{selectedRegion === row.region && <span className="block text-xs text-accent">Selected</span>}</button></td>
                     <td className={`tnum py-2.5 text-right ${tone}`}>
                       {row.value === null
                         ? "No data"

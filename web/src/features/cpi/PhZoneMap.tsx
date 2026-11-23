@@ -103,13 +103,13 @@ export default function PhZoneMap({
             key={zoneId}
             d={paths[zoneId]}
             fill={fillFor(zoneId)}
-            stroke="var(--color-surface)"
+            stroke={isSelected ? "var(--blue)" : "var(--color-surface)"}
             strokeWidth={isSelected ? 2 : 1}
             className="cursor-pointer transition-all duration-150 ease-out hover:opacity-90"
             style={{
               filter: isSelected ? "drop-shadow(0 4px 8px rgba(0,0,0,0.25))" : "none",
               transformOrigin: "center",
-              transform: isSelected ? "scale(1.02)" : "scale(1)",
+
             }}
             onClick={() => onSelectZone(zoneId)}
             onMouseEnter={() => setHoveredZone(zoneId)}

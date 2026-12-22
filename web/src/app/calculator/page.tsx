@@ -31,7 +31,7 @@ export default function CalculatorPage() {
           The official CPI measures an average basket. If you spend more on food or rent than the
           average Filipino household, your personal inflation rate is different. Enter your monthly
           spending below and compare. The official figures come from the{" "}
-          <Link href="/" className="text-accent underline underline-offset-2">
+          <Link href="/dashboard" className="text-accent underline underline-offset-2">
             CPI dashboard
           </Link>
           .

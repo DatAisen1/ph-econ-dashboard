@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 
 export async function verifyTanawRefinements(page, base) {
   await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
-  for (const route of ["/", "/compare", "/calculator", "/about"]) {
+  for (const route of ["/", "/dashboard", "/compare", "/calculator", "/about"]) {
     await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
     assert.equal(await page.locator("h1").count(), 1, `${route} has one main heading`);
   }
 
-  await page.goto(`${base}/?period=2025-12&keep=1`, { waitUntil: "networkidle" });
+  await page.goto(`${base}/dashboard?period=2025-12&keep=1`, { waitUntil: "networkidle" });
   const snapshot = await page.getByRole("complementary", { name: "Latest national observation" }).innerText();
   await page.getByRole("link", { name: /^Explore the data/ }).click();
   assert.equal(await page.evaluate(() => document.activeElement.id), "dashboard");
@@ -72,7 +72,7 @@ export async function verifyTanawRefinements(page, base) {
     await page.emulateMedia({ colorScheme });
     for (const width of [320, 640, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(base, { waitUntil: "networkidle" });
+      await page.goto(base + "/dashboard", { waitUntil: "networkidle" });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width} ${colorScheme} overflow`);
       assert.ok(await page.locator(".observation-example").isVisible(), "basket visible at every width");
       if (width === 320) {

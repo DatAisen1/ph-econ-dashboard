@@ -14,7 +14,7 @@ export default function NotFound() {
         economies.
       </p>
       <Link
-        href="/"
+        href="/dashboard"
         className="mt-6 inline-flex min-h-[44px] items-center text-sm text-accent underline underline-offset-4"
       >
         Back to the dashboard

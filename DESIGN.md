@@ -34,7 +34,7 @@
     "hero-accent-dark": "#f25c1f",
     "action-light": "#f25c1f",
     "action-ink-light": "#0b0c0e",
-    "action-text-light": "#f25c1f",
+    "action-text-light": "#963609",
     "action-dark": "#f25c1f",
     "action-ink-dark": "#0b0c0e",
     "action-text-dark": "#f25c1f"

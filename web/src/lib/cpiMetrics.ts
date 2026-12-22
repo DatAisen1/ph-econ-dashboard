@@ -80,6 +80,42 @@ export function getCpiOverviewMetrics(
   };
 }
 
+export type RegionYoySnapshot = {
+  yoy: number | null;
+  latestDate: string | null;
+  comparisonDate: string | null;
+};
+
+// Latest year-over-year CPI change per region column, for the landing
+// hero map. Each region uses its own latest non-null observation so a
+// lagging region doesn't inherit another region's period.
+export function getRegionYoySnapshot(
+  phDetail: PhDetailRecord[],
+  regionNames: string[],
+): Record<string, RegionYoySnapshot> {
+  const byDate = indexByDate(phDetail);
+  const result: Record<string, RegionYoySnapshot> = {};
+  for (const name of regionNames) {
+    const index = latestIndex(phDetail, name);
+    if (index < 0) {
+      result[name] = { yoy: null, latestDate: null, comparisonDate: null };
+      continue;
+    }
+    const latest = phDetail[index];
+    const comparisonDate = shiftMonths(latest.date, -12);
+    const current = numeric(latest[name]);
+    const previous = numeric(byDate.get(comparisonDate)?.[name]);
+    result[name] = {
+      yoy: current !== null && previous !== null && previous !== 0
+        ? ((current - previous) / previous) * 100
+        : null,
+      latestDate: latest.date,
+      comparisonDate,
+    };
+  }
+  return result;
+}
+
 // Raw last-N series behind each KPI card, for the Datatype sparkline
 // glyphs. phDetail rows are assumed ascending by date (export order),
 // Calendar lookups preserve missing months.

@@ -1,9 +1,9 @@
 "use client";
 
 import { shiftMonths } from "@/lib/periods";
-import { useMemo, useState } from "react";
-import { geoMercator, geoPath } from "d3-geo";
-import type { PhDetailRecord } from "@/lib/types";
+import { useId, useMemo, useState } from "react";
+import { projectRegions } from "@/lib/regionProjection";
+import type { PhDetailRecord, RegionGeoJson } from "@/lib/types";
 
 type ZoneFeature = {
   type: "Feature";
@@ -48,37 +48,29 @@ export default function PhZoneMap({
 }) {
   const width = 400;
   const height = 520;
+  const mapId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
 
   const paths = useMemo(() => {
-    const projection = geoMercator().fitSize([width, height], geojson as unknown as GeoJSON.GeoJSON);
-    const pathGenerator = geoPath(projection);
-    return Object.fromEntries(geojson.features.map((feature) => [
-      feature.properties.zone_id,
-      pathGenerator(feature as unknown as GeoJSON.Feature) ?? "",
-    ]));
+    return Object.fromEntries(projectRegions(geojson as RegionGeoJson, width, height, 12)
+      .map(feature => [feature.zone_id, feature.path]));
   }, [geojson]);
   const zoneValues = useMemo(() => Object.fromEntries(geojson.features.map((feature) => [
     feature.properties.zone_id,
     getZoneValue(phDetail, feature.properties.psa_geolocation_name, metric),
   ])), [geojson, phDetail, metric]);
 
-  // Fill intensity reflects the actual CPI value, not a decorative
-  // palette - the map itself is a data encoding, per the design
-  // principle we set: "data is the hero, not decoration."
   const numericValues = Object.values(zoneValues).filter((v): v is number => v !== null);
   const minVal = numericValues.length ? Math.min(...numericValues) : 0;
   const maxVal = numericValues.length ? Math.max(...numericValues) : 0;
 
   function fillFor(zoneId: string): string {
-    const v = zoneValues[zoneId];
-    if (v === null) return "var(--color-map-null)";
-    if (minVal === maxVal) return "var(--color-map-high)";
-    const t = (v - minVal) / (maxVal - minVal); // 0..1
-    // Interpolate between the low/high ramp tokens so a higher CPI reads
-    // as visually "heavier". Using color-mix keeps the actual colors in
-    // globals.css, where dark mode can retune them without touching JS.
-    return `color-mix(in hsl, var(--color-map-low), var(--color-map-high) ${(t * 100).toFixed(1)}%)`;
+    const value = zoneValues[zoneId];
+    if (value === null) return "#46545d";
+    const t = minVal === maxVal ? 1 : (value - minVal) / (maxVal - minVal);
+    const low = [53, 91, 119];
+    const high = [165, 226, 255];
+    return "rgb(" + low.map((channel, i) => Math.round(channel + (high[i] - channel) * t)).join(",") + ")";
   }
 
   const hoveredFeature = geojson.features.find((feature) => feature.properties.zone_id === hoveredZone);
@@ -91,26 +83,28 @@ export default function PhZoneMap({
     <div className="relative mx-auto w-full max-w-md">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-auto"
+        className="regional-dot-map w-full h-auto"
         role="img"
         aria-label={`${metricLabel} map of the Philippines' 18 regions`}
       >
-      {geojson.features.map((feature) => {
+      <defs>
+        {geojson.features.map((feature, index) => (
+          <pattern key={feature.properties.zone_id} id={mapId + "-dots-" + index} width="5.5" height="5.5" patternUnits="userSpaceOnUse">
+            <circle cx="2.75" cy="2.75" r="2.05" fill={fillFor(feature.properties.zone_id)} />
+          </pattern>
+        ))}
+      </defs>
+      {geojson.features.map((feature, index) => {
         const zoneId = feature.properties.zone_id;
         const isSelected = selectedZone === zoneId;
         return (
           <path
             key={zoneId}
             d={paths[zoneId]}
-            fill={fillFor(zoneId)}
-            stroke={isSelected ? "var(--blue)" : "var(--color-surface)"}
-            strokeWidth={isSelected ? 2 : 1}
-            className="cursor-pointer transition-all duration-150 ease-out hover:opacity-90"
-            style={{
-              filter: isSelected ? "drop-shadow(0 4px 8px rgba(0,0,0,0.25))" : "none",
-              transformOrigin: "center",
-
-            }}
+            fill={"url(#" + mapId + "-dots-" + index + ")"}
+            stroke={isSelected || hoveredZone === zoneId ? "#b9e6ff" : "transparent"}
+            strokeWidth={isSelected ? 1.5 : .8}
+            className="regional-dot-region cursor-pointer"
             onClick={() => onSelectZone(zoneId)}
             onMouseEnter={() => setHoveredZone(zoneId)}
             onMouseLeave={() => setHoveredZone(null)}
@@ -145,7 +139,7 @@ export default function PhZoneMap({
       )}
       <div className="mt-2 text-xs text-muted">
         <p className="tnum">{metricLabel} &middot; {unit}</p>
-        <div className="mt-1 flex items-center gap-2"><span>Lower</span><span className="h-1.5 flex-1 rounded-full" style={{ background: "linear-gradient(to right, var(--color-map-low), var(--color-map-high))" }} /><span>Higher</span></div>
+        <div className="mt-1 flex items-center gap-2"><span>Lower</span><span className="h-1.5 flex-1 rounded-full" style={{ background: "linear-gradient(to right, #355b77, #a5e2ff)" }} /><span>Higher</span></div>
       </div>
     </div>
   );

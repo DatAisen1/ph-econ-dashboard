@@ -13,6 +13,10 @@ Table Selection, Toast, and CRUD capabilities do not apply. Country/category chi
 
 ## Navigation and public filter state
 
+The root route introduces Tanaw and links to the CPI dashboard at `/dashboard`. Its navigation links jump to the overview, tools, and methodology sections. The brand link returns to the landing page. Dashboard filters remain URL-backed on `/dashboard`.
+
+The landing hero blends an interactive dotted map of the 18 PSA regions behind the introduction. Each region is a keyboard-focusable link showing its latest regional YoY CPI change from the exported snapshot. Mouse click, Enter, and Space open `/dashboard?region=<name>` directly. On touch, the first tap shows the region details with a "tap again" hint and a second tap on the same region opens the dashboard; tapping elsewhere or waiting clears the selection. Under reduced motion the map renders as a static dot field with no wave, parallax, or ripple. Dot shading is illustrative and carries no statistical meaning.
+
 SiteHeader owns navigation and aria-current. Skip to content targets the main region on every route. Labels stay CPI, Compare, Calculator, and About.
 
 useQueryState owns public filter URL updates and Back/Forward restoration. CPI accepts validated period, region, and metric values; unknown values safely fall back to the current national index view. Comparison accepts a known indicator and a comma-separated subset of supported economies. An explicit empty subset is a valid state with a recovery action. Reset filters clears only the route's known filter keys and preserves unrelated query parameters and the fragment.
@@ -41,7 +45,7 @@ UI language is English. Household values use en-PH formatting. Calendar observat
 
 This is a read-only snapshot application with no live browser data API. The current snapshot stays usable after going offline once loaded. Do not invent queued writes, authentication/session states, or live refresh promises. Chart failures retain an inline retry boundary; no-series states provide an explanation and reset path.
 
-The home hero shows the latest national snapshot independently of dashboard filters. Explore the data and section links preserve query parameters and move focus to their named content targets. Dashboard periods are offered newest first. National indicators remain labeled national when comparing a region.
+The dashboard hero shows the latest national snapshot independently of dashboard filters. Explore the data and section links preserve query parameters and move focus to their named content targets. Dashboard periods are offered newest first. National indicators remain labeled national when comparing a region.
 
 The latest briefing and marker use the same latest valid national annual comparison. Regional table buttons expose aria-pressed and update the shared geography filter; selected rows have a text label. No selection animation is required.
 

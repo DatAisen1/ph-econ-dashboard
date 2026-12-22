@@ -19,7 +19,7 @@ const VIEWPORTS = [
   { name: "1280x800", width: 1280, height: 800 },
 ];
 
-const PAGES = ["/", "/compare", "/calculator", "/about"];
+const PAGES = ["/", "/dashboard", "/compare", "/calculator", "/about"];
 
 async function waitForServer(url, timeoutMs = 30000) {
   const start = Date.now();
@@ -111,7 +111,10 @@ try {
         const response = await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
         assert.equal(response.status(), 200, route);
         assert.equal(await page.locator("h1").count(), 1, `${route} has one main heading`);
-        if (route === "/") await page.getByRole("region", {name: "National inflation briefing"}).locator("svg.recharts-surface").waitFor();
+        if (route === "/dashboard") await page.getByRole("region", {name: "National inflation briefing"}).locator("svg.recharts-surface").waitFor();
+        if (route === "/") {
+          assert.equal(await page.getByRole("link", {name: "Explore dashboard"}).first().getAttribute("href"), "/dashboard");
+        }
         await page.waitForTimeout(400);
         await page.screenshot({
           path: `${OUT}/${routeName}-${vp.name}-${scheme}.png`,
@@ -151,7 +154,7 @@ try {
   const ctx = await browser.newContext({acceptDownloads: true, reducedMotion: "reduce"});
   const page = await ctx.newPage();
   page.on("pageerror", error => runtimeErrors.push(error.message));
-  await page.goto(BASE, {waitUntil: "networkidle"});
+  await page.goto(BASE + "/dashboard", {waitUntil: "networkidle"});
   const period = page.getByRole("combobox", {name: "Select dashboard period"});
   const latest = await period.inputValue();
   await period.selectOption("2025-12");

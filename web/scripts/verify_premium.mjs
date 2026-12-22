@@ -26,7 +26,7 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto(base, {waitUntil:"networkidle"});
+  await page.goto(base + "/dashboard", {waitUntil:"networkidle"});
   assert.equal(await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"CPI",exact:true}).getAttribute("aria-current"), "page");
   await page.keyboard.press("Tab");
   assert.ok(await page.getByRole("link",{name:"Skip to content"}).evaluate(el => el === document.activeElement));
@@ -63,7 +63,7 @@ try {
   await page.goBack({waitUntil:"networkidle"});
   await page.waitForFunction(() => document.querySelector('[role="radio"]').getAttribute("aria-checked") === "true");
   assert.equal(new URL(page.url()).searchParams.get("metric"), null);
-  await page.goto(`${base}/?period=bad&region=bad&metric=bad&keep=1#main-content`,{waitUntil:"networkidle"});
+  await page.goto(`${base}/dashboard?period=bad&region=bad&metric=bad&keep=1#main-content`,{waitUntil:"networkidle"});
   assert.equal(await period.inputValue(),latest);
   assert.equal(await geo.inputValue(), "");
   await page.getByRole("button",{name:"Reset filters"}).click();

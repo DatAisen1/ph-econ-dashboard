@@ -13,6 +13,8 @@ World Bank and PSA -> dlt ingestion -> DuckDB raw tables -> dbt staging and mart
 
 ## Frontend
 
+The root route presents the Tanaw landing page. The CPI dashboard lives at `/dashboard`, with links to the comparison and calculator routes. The landing illustration is decorative and contains no measured data.
+
 - `src/app/` composes routes and validates imported data at the server boundary.
 - `src/features/cpi/` owns dashboard filters, KPI presentation, commodity charts, regional map, and comparison table.
 - `src/features/compare/` owns international comparisons.
